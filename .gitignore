@@ -1,0 +1,4 @@
+.env
+.idea/
+weather-preview.html
+__pycache__/

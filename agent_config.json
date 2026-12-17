@@ -1,0 +1,19 @@
+{
+  "location": {
+    "name": "Coimbatore International Airport, Tamil Nadu, India",
+    "latitude": 11.03003,
+    "longitude": 77.04338
+  },
+  "receiver": "",
+  "sender": "",
+  "smtp_host": "smtp.gmail.com",
+  "smtp_port": 465,
+  "open_browser": true,
+  "fields": [
+    "temp",
+    "feels",
+    "humidity",
+    "rain",
+    "wind"
+  ]
+}
