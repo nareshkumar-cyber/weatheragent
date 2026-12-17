@@ -1,5 +1,6 @@
 import argparse
 import json
+import re
 import smtplib
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
@@ -15,11 +16,11 @@ import yaml
 from openai import OpenAI, OpenAIError
 
 from agent import build_report, format_html_report, format_text_report, load_settings, send_message
-from news_map import headline_countries
 
 ROOT = Path(__file__).resolve().parent
 IST = timezone(timedelta(hours=5, minutes=30), "IST")
 NEWS_URL = "https://api.worldnewsapi.com/search-news"
+INDIA_RE = re.compile(r"\b(?:india|indian|indians)\b", re.IGNORECASE)
 
 
 def _parse_publish_date(value):
@@ -84,7 +85,7 @@ def fetch_news_candidates(api_key, now, *, india_only):
         source = (article.get("source_country") or "").lower()
         if india_only and source != "in":
             continue
-        if not india_only and (source == "in" or "IN" in headline_countries(title)):
+        if not india_only and (source == "in" or INDIA_RE.search(title)):
             continue
         seen_urls.add(url)
         raw_text = " ".join((article.get("summary") or article.get("text") or "").split())[:800]
@@ -101,8 +102,7 @@ def fetch_news_candidates(api_key, now, *, india_only):
 
 def _pick_fallback_india(candidates):
     for rule in (
-        lambda c: set(headline_countries(c["title"])) == {"IN"},
-        lambda c: "IN" in headline_countries(c["title"]),
+        lambda c: bool(INDIA_RE.search(c["title"])),
         lambda c: True,
     ):
         for candidate in candidates:
