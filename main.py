@@ -279,6 +279,7 @@ def build_email(config, report, india, world, briefing=""):
 def main():
     parser = argparse.ArgumentParser(description="Email Coimbatore weather and two linked headlines.")
     parser.add_argument("--preview", action="store_true", help="Save an HTML preview without sending email")
+    parser.add_argument("--once", action="store_true", help="Send one report and exit (default behavior)")
     args = parser.parse_args()
     settings = load_settings()
     sender = settings["sender"]

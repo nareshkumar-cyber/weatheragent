@@ -47,7 +47,7 @@ jobs:
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           WORLD_NEWS_API_KEY: ${{ secrets.WORLD_NEWS_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python main.py
+        run: python main.py --once
 
       # Step 6: Show successful execution
       - name: Workflow Completed
