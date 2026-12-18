@@ -290,6 +290,8 @@ def main():
     openai_model = settings["openai_model"]
     config = {"sender": sender, "receiver": receiver, "location": settings["location"]}
 
+    if not sender or not receiver:
+        raise SystemExit("Not sent. Set DEFAULT_SENDER and DEFAULT_RECEIVER in .env or environment.")
     if not args.preview and not password:
         raise SystemExit("Not sent. Set app_lock in config.yaml (Gmail App Password) or GMAIL_APP_PASSWORD in .env.")
     if not news_key:

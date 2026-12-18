@@ -41,20 +41,32 @@ jobs:
       - name: Install Dependencies
         run: pip install -r requirements.txt
 
-      # Step 5: Execute Python Weather Agent
+      # Step 5: Verify required credentials
+      - name: Validate Gmail App Password
+        env:
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: |
+          if [ -z "$GMAIL_APP_PASSWORD" ]; then
+            echo "::error::GMAIL_APP_PASSWORD is not set. Add it under repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      # Step 6: Execute Python Weather Agent
       - name: Run Weather Agent
         env:
+          DEFAULT_SENDER: ${{ secrets.DEFAULT_SENDER }}
+          DEFAULT_RECEIVER: ${{ secrets.DEFAULT_RECEIVER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           WORLD_NEWS_API_KEY: ${{ secrets.WORLD_NEWS_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: python main.py --once
+        run: python main.py 
 
-      # Step 6: Show successful execution
+      # Step 7: Show successful execution
       - name: Workflow Completed
         if: success()
         run: echo "Weather Agent executed successfully!"
 
-      # Step 7: Show failure
+      # Step 8: Show failure
       - name: Workflow Failed
         if: failure()
         run: echo "Weather Agent execution failed. Check the logs."

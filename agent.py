@@ -18,8 +18,6 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent
 WEATHER_URL = "https://api.open-meteo.com/v1/forecast"
-DEFAULT_SENDER = "nk6404250@gmail.com"
-DEFAULT_RECEIVER = "nk6404250@gmail.com"
 DEFAULT_LOCATION = {
     "full_name": "Coimbatore, Tamil Nadu, India",
     "latitude": 11.0168,
@@ -59,8 +57,8 @@ def load_settings():
     config = config or {}
     location = {**DEFAULT_LOCATION, **(config.get("location") or {})}
     return {
-        "sender": (config.get("sender") or DEFAULT_SENDER).strip(),
-        "receiver": (config.get("receiver") or DEFAULT_RECEIVER).strip(),
+        "sender": (config.get("sender") or os.getenv("DEFAULT_SENDER") or os.getenv("SENDER", "")).strip(),
+        "receiver": (config.get("receiver") or os.getenv("DEFAULT_RECEIVER") or os.getenv("RECEIVER", "")).strip(),
         "app_lock": (config.get("app_lock") or os.getenv("GMAIL_APP_PASSWORD", "")).replace(" ", ""),
         "news_api_key": (config.get("news_api_key") or os.getenv("WORLD_NEWS_API_KEY", "")).strip(),
         "openai_api_key": (config.get("openai_api_key") or os.getenv("OPENAI_API_KEY", "")).strip(),
@@ -548,6 +546,8 @@ def main():
         return
 
     print("=== WEATHER MAIL AGENT ===")
+    if not settings["sender"] or not settings["receiver"]:
+        raise SystemExit("NOT SENT: Set DEFAULT_SENDER and DEFAULT_RECEIVER in .env or environment.")
     if not settings["app_lock"]:
         raise SystemExit("NOT SENT: Set app_lock in config.yaml or GMAIL_APP_PASSWORD in .env.")
     try:
